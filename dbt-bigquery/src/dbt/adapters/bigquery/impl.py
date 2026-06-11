@@ -406,7 +406,7 @@ class BigQueryAdapter(BaseAdapter):
             # see: https://github.com/dbt-labs/dbt/issues/726
             # TODO: cache the list of relations up front, and then we
             #       won't need to do this
-            max_results=100000,
+            page_size=100000,
         )
         all_routines = client.list_routines(dataset_ref)
 

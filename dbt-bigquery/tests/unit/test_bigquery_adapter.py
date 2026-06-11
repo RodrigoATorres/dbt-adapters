@@ -627,6 +627,23 @@ class TestBigQueryInformationSchema(unittest.TestCase):
 
 
 class TestBigQueryAdapter(BaseTestBigQueryAdapter):
+    def test_list_relations_uses_page_size(self):
+        adapter = object.__new__(BigQueryAdapter)
+        client = MagicMock()
+        client.list_tables.return_value = []
+        client.list_routines.return_value = []
+        dataset_ref = MagicMock()
+
+        adapter.connections = MagicMock()
+        adapter.connections.get_thread_connection.return_value.handle = client
+        adapter.connections.dataset_ref.return_value = dataset_ref
+
+        schema_relation = BigQueryRelation.create(database="db", schema="schema")
+
+        assert adapter.list_relations_without_caching(schema_relation) == []
+        client.list_tables.assert_called_once_with(dataset_ref, page_size=100000)
+        assert "max_results" not in client.list_tables.call_args.kwargs
+
     def test_copy_table_materialization_table(self):
         adapter = self.get_adapter("oauth")
         adapter.connections = MagicMock()
